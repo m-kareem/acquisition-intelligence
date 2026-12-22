@@ -2,11 +2,13 @@
 import numpy as np
 
 
-def population(config, market, training):
+def population(config, market, training, *, period=0, scenario="base"):
     count = config["owners_per_split"]
     seed = [config["seed"], *market.encode(), int(training)]
+    if period:
+        seed.append(period)
     rng = np.random.default_rng(seed)
-    owner = np.repeat(np.arange(count) + count * int(training),
+    owner = np.repeat(np.arange(count) + count * (2 * period + int(training)),
                       1 + rng.binomial(1, .25, count))
     size = len(owner)
     value = rng.lognormal(np.log(config["markets"][market]["value_scale"]), .5, size)
@@ -17,7 +19,17 @@ def population(config, market, training):
     absentee = rng.random(size) < .4
     probability = (.004 + .022 * (equity > .56) + .018 * (age > 60)
                    + .013 * (tenure > 10) + .006 * absentee)
+    if scenario == "repricing":
+        value *= 1.4
     margin = np.clip(value * .004, 200, 2400)
+    if scenario == "equity_only":
+        probability = .005 + .06 * equity
+        margin = np.full(size, 800.)
+    elif scenario == "flat":
+        probability = np.full(size, .03)
+        margin = np.full(size, 800.)
+    elif scenario not in ("base", "repricing"):
+        raise ValueError(scenario)
     tenure[rng.random(size) < .08] = np.nan
     touches = rng.integers(0, 5, count)
     days = rng.integers(1, 366, count)

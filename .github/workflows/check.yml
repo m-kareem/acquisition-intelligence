@@ -20,3 +20,4 @@ jobs:
       - run: python pipeline.py train
       - run: python pipeline.py score
       - run: node test.cjs
+      - run: python research.py

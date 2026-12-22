@@ -40,7 +40,10 @@
 <section id="pipeline"><small>Engineering &nbsp; / &nbsp; Reproducible Python pipeline</small><h2>How does a ranking become a mailing list?</h2>
 <p>Run a separate synthetic case study from training through campaign export. It learns from repeated mailings, ranks properties within each market and applies owner contact rules before allocating a shared budget.</p>
 <p>At $12 per contact, the default $60,000 budget reaches 5,000 owners. Doubling the budget reaches only 6,300 because each market has a cap. This example uses different data and scoring rules from the interactive simulator.</p>
-<p><a href="https://github.com/m-kareem/acquisition-intelligence#readme">Explore the pipeline and results ↗</a> &nbsp; <a href="Source.zip">Download source ↓</a></p></section>
+<h3>Would I pay to maintain the model?</h3>
+<p>I would test a simpler rule first. Across 30 synthetic Harbor trials, segment ranking earned $6.58 more per contact than equity ranking on average. Against property value alone it earned $0.52 less. The 95% interval for that difference ran from −$1.21 to +$0.17 per contact, so neither approach clearly won.</p>
+<p>These trials measure variation across simulated populations. They cannot establish real campaign lift.</p>
+<p><a href="https://github.com/m-kareem/acquisition-intelligence/blob/main/study.ipynb">Read the research notebook ↗</a> &nbsp; <a href="https://github.com/m-kareem/acquisition-intelligence#readme">Pipeline and results ↗</a> &nbsp; <a href="Source.zip">Download source ↓</a></p></section>
 <footer>Mohammad Kareem, PhD &nbsp; / &nbsp; <a href="https://linkedin.com/in/mjkareem">LinkedIn</a> &nbsp; / &nbsp; <a href="model.py">Python</a> &nbsp; / &nbsp; <a href="metrics.sql">SQL</a></footer></main>
 <script src=curves.js></script><script>
 const $=id=>document.getElementById(id), money=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}),colors=['#cefa82','#74dafa','#ffae86']

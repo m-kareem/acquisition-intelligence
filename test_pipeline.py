@@ -11,6 +11,7 @@ from campaign import allocate, candidates
 from pipeline import score, train, validate
 from population import population
 from segmentation import estimates
+from research import trial
 
 
 class CampaignTests(unittest.TestCase):
@@ -50,7 +51,20 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(results, score(config, output))
             with self.assertRaisesRegex(ValueError, "Population"):
                 score(dict(config, seed=999), output)
-            self.assertEqual([result["owners"] for result in results], [50]*3 + [100]*3 + [200]*3)
+            self.assertEqual([result["owners"] for result in results], [50]*4 + [100]*4 + [200]*4)
             with (output / "campaign.csv").open() as stream:
                 rows = list(csv.DictReader(stream))
             self.assertEqual(len({(row["market"], row["owner"]) for row in rows}), 100)
+
+    def test_shift_and_negative_control(self):
+        with threadpool_limits(limits=1):
+            result = trial(dict(self.config, owners_per_split=800, budget=1200))
+        for policy in ("random", "value", "equity"):
+            self.assertEqual(result[f"flat vs {policy}"], 0)
+        self.assertGreater(result["repricing log value shift"], .4)
+
+    def test_invalid_configuration(self):
+        for change in (dict(seed=-1), dict(owners_per_split=3), dict(cooldown_days=-1),
+                       dict(priority_thresholds=[30, 15]), dict(priority_thresholds=[np.nan])):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate(dict(self.config, **change))

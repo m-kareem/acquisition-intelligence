@@ -14,24 +14,28 @@ def identify(data, package):
     return parent, 3 * parent + tier
 
 
-def estimates(group, outcomes, size, prior):
+def estimates(group, outcomes, size, prior, weight=50):
     count = np.bincount(group, minlength=size)
     total = np.bincount(group, weights=outcomes, minlength=size)
-    return (total + 50 * prior) / (count + 50)
+    return (total + weight * prior) / (count + weight)
 
 
-def fit(data, mail, outcomes, seed):
+def fit(data, mail, outcomes, seed, clusters=6, weight=50):
+    if weight <= 0 or clusters < 2:
+        raise ValueError("Use positive smoothing and at least two clusters")
+    if len(mail) != len(outcomes) or not len(mail) or not np.isfinite(outcomes).all():
+        raise ValueError("Each historical mailing requires a finite outcome")
     matrix = features(data)
     scaler = StandardScaler().fit(matrix)
     scaled = scaler.transform(matrix)
-    model = KMeans(n_clusters=6, n_init=10, random_state=seed).fit(scaled)
+    model = KMeans(n_clusters=clusters, n_init=10, random_state=seed).fit(scaled)
     parent = 2 * model.labels_ + data["absentee"]
     value = data["value"]
     cuts = np.array([np.quantile(value[parent == group] if (parent == group).any()
-                                 else value, [1/3, 2/3]) for group in range(12)])
+                                 else value, [1/3, 2/3]) for group in range(2 * clusters)])
     package = dict(mean=scaler.mean_, scale=scaler.scale_,
                    centers=model.cluster_centers_, cuts=cuts)
     parent, child = identify(data, package)
-    base = estimates(parent[mail], outcomes, 12, outcomes.mean())
-    package["scores"] = estimates(child[mail], outcomes, 36, np.repeat(base, 3))
+    base = estimates(parent[mail], outcomes, 2 * clusters, outcomes.mean(), weight)
+    package["scores"] = estimates(child[mail], outcomes, 6 * clusters, np.repeat(base, 3), weight)
     return package

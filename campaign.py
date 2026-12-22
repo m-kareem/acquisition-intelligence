@@ -12,8 +12,8 @@ def candidates(data, package, config, policy):
         _, groups = identify(data, package)
         scores = package["scores"][groups]
         bands = np.searchsorted(config["priority_thresholds"], scores, side="right")
-    elif policy == "equity":
-        scores = data["equity"]
+    elif policy in ("equity", "value"):
+        scores = data[policy]
         bands = np.zeros(len(scores))
     elif policy == "random":
         scores = np.zeros(len(eligible))
