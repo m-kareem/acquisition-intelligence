@@ -1,0 +1,14 @@
+{
+  "seed": 417,
+  "owners_per_split": 20000,
+  "budget": 60000,
+  "cost": 12,
+  "cooldown_days": 60,
+  "max_touches": 4,
+  "priority_thresholds": [15, 30],
+  "markets": {
+    "Harbor": {"value_scale": 180000, "limit": 2500},
+    "Grove": {"value_scale": 220000, "limit": 2000},
+    "Summit": {"value_scale": 270000, "limit": 1800}
+  }
+}
