@@ -3,32 +3,35 @@
 
 [Interactive simulator](https://m-kareem.github.io/acquisition-intelligence/#lab) · [Executive report](https://m-kareem.github.io/acquisition-intelligence/Acquisition_Report.pdf) · [Download source](https://m-kareem.github.io/acquisition-intelligence/Source.zip)
 
-### Would I pay to maintain the clustering model?
+## Original source edition
 
-**I would test a value-only rule first.** In 30 synthetic Harbor trials, segments beat equity by $6.58 per contact. Against sorting by property value, the estimated advantage fell to **−$0.52** (95% interval −$1.21 to +$0.17). Conditional margin increases with property value in this generator, so value is a demanding baseline.
+I built a monthly acquisition system that turned property records into a ranked mailing list. The most consequential design choice was the unit of selection. A model scores properties, but a campaign contacts owners. A high score on three properties should not buy three mailings to the same person.
 
-[Read the executed study](study.ipynb) · [Review the evaluation code](research.py)
+**[Training source](original_core/training.py) · [Monthly scoring source](original_core/scoring.py) · [Run the demonstration](original_core/demo.py) · [Source notes](original_core/README.md)**
 
-| Paired comparison | Mean difference per contact | 95% interval |
-|---|---:|---:|
-| Frozen segments minus value after a 40% price rise | −$1.71 | −$2.77 to −$0.66 |
-| Retrained minus frozen segments after the rise | +$1.93 | +$0.67 to +$3.19 |
-| Retrained segments minus value after the rise | +$0.22 | −$0.39 to +$0.83 |
-| Frozen segments minus equity when only equity drives returns | −$13.23 | −$13.97 to −$12.50 |
+These modules contain 15 selected functions from my original Python notebooks, edited for public release. The demo supplies fictional market data and replacement business rules. No customer files, fitted production models, cloud connections or private notebook outputs are required.
 
-Each trial uses 4,000 training owners and 1,000 contacts from a separate 4,000-owner cohort per scenario. Intervals describe variation in the estimated mean over independent synthetic seeds. They cannot establish real-world lift. The default three-market run below answers a different question with different caps and sample sizes.
+1. **Learn local patterns.** Fit market-specific K-means on a stratified sample. Keep financial outcomes out of the clustering features.
+2. **Value each group.** Separate ownership types and split sufficiently populated groups by estimated property value. Divide historical gross margin by all mailings, including zero outcomes.
+3. **Decide whom to contact.** Map scores to priority bands, retain one eligible property per owner and apply volume limits.
 
-Run `python research.py` with the shipped settings to reproduce the study. The notebook runs in a Python kernel with the same requirements. Mean adjusted Rand agreement across independent six-cluster refits was 0.735. Varying cluster counts (4, 6, 8) or prior weights (5, 50, 200) did not establish a clear winner.
+### Run the source edition
 
-## From property scores to contact decisions
+Use Python 3.13. From the repository root on macOS or Linux:
 
-A property earns a score, but an owner receives a mailing. If three properties belong to one owner, buying three contacts can waste budget. This project shows where eligibility, deduplication and market capacity change the decision.
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m original_core.demo
+python -m unittest -v
+```
 
-**Original work.** I built a monthly acquisition workflow that segmented properties by market, evaluated historical returns and produced prioritized owner lists. Its operational design included configurable business rules, Azure storage and parameterized notebook runs.
+Inspect `output/original_core/campaign.csv` and each market's segment table. The default synthetic example selects 5,000 owners at $12 per contact. This verifies execution and capacity, not a business outcome.
 
-**Public reconstruction.** All populations, outcomes, thresholds and market names here are invented. The Python implementation below demonstrates the architecture independently. It uses local files and automated tests in place of client infrastructure. It cannot establish historical lift or savings.
+## Separate experiments
 
-## Two ways to explore the decision
+The [browser simulator](https://m-kareem.github.io/acquisition-intelligence/#lab) and [sensitivity study](study.ipynb) explore policy trade-offs with independently written models. Their results do not measure the performance of the original source. The research pipeline uses smoothing and valuation thirds. The source edition uses historical margin per mailing and conditional median splits.
 
 | | Browser simulator | Python campaign pipeline |
 |---|---|---|
@@ -81,6 +84,23 @@ Expected contribution in USD equals the sum of selected properties' simulated ac
 Scoring checks the package version and population settings before use. Inspect `output/drift.json` for changes in each feature mean in training standard deviations. A change in response behavior can escape this diagnostic even when a policy deteriorates. Log realized outcomes separately when labels arrive.
 
 [Tests](test_pipeline.py) cover repeated mail, eligibility boundaries, owner uniqueness, budgets, market caps, disjoint samples, invalid configuration, drift, a flat-return control and repeatable scoring. Floating-point and clustering results can vary across platforms.
+
+## Separate simulation study: would I pay to maintain the clustering model?
+
+**I would test a value-only rule first.** In 30 synthetic Harbor trials, segments beat equity by $6.58 per contact. Against sorting by property value, the estimated advantage fell to **−$0.52** (95% interval −$1.21 to +$0.17). Conditional margin increases with property value in this generator, so value is a demanding baseline.
+
+[Read the executed study](study.ipynb) · [Review the evaluation code](research.py)
+
+| Paired comparison | Mean difference per contact | 95% interval |
+|---|---:|---:|
+| Frozen segments minus value after a 40% price rise | −$1.71 | −$2.77 to −$0.66 |
+| Retrained minus frozen segments after the rise | +$1.93 | +$0.67 to +$3.19 |
+| Retrained segments minus value after the rise | +$0.22 | −$0.39 to +$0.83 |
+| Frozen segments minus equity when only equity drives returns | −$13.23 | −$13.97 to −$12.50 |
+
+Each trial uses 4,000 training owners and 1,000 contacts from a separate 4,000-owner cohort per scenario. Intervals describe variation in the estimated mean over independent synthetic seeds. They cannot establish real-world lift. The default three-market run below answers a different question with different caps and sample sizes.
+
+Run `python research.py` with the shipped settings to reproduce the study. The notebook runs in a Python kernel with the same requirements. Mean adjusted Rand agreement across independent six-cluster refits was 0.735. Varying cluster counts (4, 6, 8) or prior weights (5, 50, 200) did not establish a clear winner.
 
 ## What would establish incremental value?
 

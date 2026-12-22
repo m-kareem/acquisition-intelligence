@@ -10,7 +10,7 @@
 <h1>Who gets the<br>next mailing?</h1>
 <p>One owner can hold several properties. A campaign has a fixed budget. Which opportunity deserves the next dollar?</p>
 <p>I built a monthly system for a real estate acquisition team that turns property records into a ranked contact list. The key decision was where to switch from scoring properties to selecting owners.</p>
-<a class=cta href="#lab">Test a campaign &nbsp; ↓</a>
+<a class=cta href="#lab">Test a campaign &nbsp; ↓</a> &nbsp; <a href="https://github.com/m-kareem/acquisition-intelligence/tree/main/original_core">Explore the original code ↗</a>
 <div class=print><h3>Executive recommendation</h3><p>Choose a targeting policy by comparing contribution at the same spend. Then test whether outreach itself creates value before increasing the budget.</p><p>In the fictional Harbor example, segment ranking produces approximately $23,709 more expected contribution than equity ranking at $60,000 spend. This is a result of the simulation assumptions. It provides no estimate of historical client savings.</p><p>Independent data science project • Executive report • December 2026</p></div></section>
 <section class=lab id=lab><small>Interactive model &nbsp; / &nbsp; Synthetic data only</small><h2>Allocate the outreach budget</h2>
 <p>Each strategy chooses one property per eligible owner. Compare the same spend across three ways of ranking the list.</p>
@@ -37,7 +37,10 @@
 <h3>How to read uncertainty</h3><p>The range on the results page uses the normal approximation to independent acquisition draws with fixed margins. It omits model error, shared market shocks and uncertainty about the assumed probabilities. Small differences deserve caution.</p>
 <h3>What I would test next</h3><p>Randomize eligible owners within market and priority band to receive outreach or enter a no-contact holdout. Keep assignments stable across repeated contacts. Predefine the attribution window and compare average gross margin less outreach costs per assigned owner, including zero outcomes. Size the experiment using historical variability before launch.</p>
 <p><b>Disclosure.</b> This simplified reconstruction uses generated data and contains no client records, actual targeting thresholds or production model files.</p></section>
-<section id="pipeline"><small>Engineering &nbsp; / &nbsp; Reproducible Python pipeline</small><h2>How does a ranking become a mailing list?</h2>
+<section id="pipeline"><small>Engineering &nbsp; / &nbsp; Original source edition</small><h2>How does a ranking become a mailing list?</h2>
+<p>I adapted 15 functions from my training and monthly scoring notebooks for public release. Run them locally with fictional properties and replacement campaign rules. The browser simulator and research study use separate models.</p>
+<p><a href="https://github.com/m-kareem/acquisition-intelligence/blob/main/original_core/training.py">Training code ↗</a> &nbsp; <a href="https://github.com/m-kareem/acquisition-intelligence/blob/main/original_core/scoring.py">Scoring code ↗</a> &nbsp; <a href="https://github.com/m-kareem/acquisition-intelligence/tree/main/original_core">Run the demo ↗</a></p>
+<h3>Separate simulation study</h3>
 <p>Run a separate synthetic case study from training through campaign export. It learns from repeated mailings, ranks properties within each market and applies owner contact rules before allocating a shared budget.</p>
 <p>At $12 per contact, the default $60,000 budget reaches 5,000 owners. Doubling the budget reaches only 6,300 because each market has a cap. This example uses different data and scoring rules from the interactive simulator.</p>
 <h3>Would I pay to maintain the model?</h3>
